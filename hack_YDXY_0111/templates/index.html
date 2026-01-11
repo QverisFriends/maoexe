@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛博智慧节点</title>
+    <!-- Use local Bootstrap CSS -->
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <!-- Google Fonts for Cyberpunk Style -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-purple: #bc13fe;
+            --neon-green: #00ff41;
+            --neon-cyan: #00ffff;
+            --neon-yellow: #fcee0a;
+            --bg-color: #050505;
+            --panel-bg: #111;
+            --border-color: #333;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--neon-green);
+            font-family: 'Rajdhani', sans-serif; /* Futuristic Body Font */
+            padding-top: 40px;
+            font-size: 1.2rem;
+            background-image: 
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                linear-gradient(90deg, rgba(188, 19, 254, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+        }
+        
+        /* Scanline effect */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(188, 19, 254, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            position: relative;
+        }
+        .header h1 {
+            color: var(--neon-purple);
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif; /* Header Font */
+            font-size: 3rem;
+            text-shadow: 2px 2px 0px var(--neon-cyan);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        .header .lead {
+            font-size: 1.5rem;
+            color: var(--neon-cyan);
+            text-shadow: 1px 1px 0 #000;
+        }
+        
+        /* Search Bar - Retro Terminal Style */
+        .search-container {
+            background: #000;
+            padding: 5px;
+            border: 2px solid var(--neon-green);
+            box-shadow: 5px 5px 0px var(--neon-green);
+            border-radius: 0; /* No rounded corners */
+        }
+        .form-control-search {
+            background-color: #000;
+            border: none;
+            color: var(--neon-green);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            font-size: 1.5rem;
+            border-radius: 0;
+        }
+        .form-control-search:focus {
+            background-color: #000;
+            color: var(--neon-green);
+            box-shadow: none;
+            outline: none;
+        }
+        .form-control-search::placeholder {
+            color: #005515;
+        }
+        .btn-search {
+            background-color: var(--neon-purple);
+            color: #fff;
+            border: 2px solid #fff;
+            border-radius: 0;
+            padding: 0 30px;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            transition: all 0.1s;
+        }
+        .btn-search:hover {
+            background-color: #fff;
+            color: var(--neon-purple);
+            transform: translate(2px, 2px);
+            box-shadow: -2px -2px 0 var(--neon-purple);
+        }
+
+        /* Card Style - Cyberpunk HUD */
+        .quote-card {
+            background: rgba(0, 20, 0, 0.8);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 0;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px var(--neon-cyan), inset 0 0 20px rgba(0, 255, 255, 0.1);
+            height: 100%;
+            position: relative;
+            overflow: visible;
+            cursor: pointer; /* Interaction hint */
+            transition: all 0.2s;
+        }
+        .quote-card:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 25px var(--neon-cyan);
+            border-color: #fff;
+            z-index: 10;
+        }
+        .quote-card:active {
+             transform: scale(0.98);
+             box-shadow: 0 0 5px var(--neon-cyan);
+        }
+        .card-body {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Quote Text */
+        .quote-text {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #fff;
+            text-shadow: 0 0 5px var(--neon-green);
+            line-height: 1.4;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--neon-purple);
+            padding-left: 15px;
+        }
+        .quote-text::before {
+            content: none;
+        }
+        
+        /* Source Tag */
+        .source-tag {
+            display: inline-block;
+            background-color: var(--neon-yellow);
+            color: #000;
+            padding: 2px 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            align-self: flex-start;
+            text-transform: uppercase;
+            box-shadow: 3px 3px 0 #fff;
+        }
+
+        /* Explanation */
+        .quote-explanation {
+            background-color: rgba(188, 19, 254, 0.1);
+            margin-top: auto;
+            padding: 15px;
+            border: 1px dashed var(--neon-purple);
+            font-size: 1.2rem;
+            color: var(--neon-cyan);
+            line-height: 1.4;
+        }
+        .explanation-label {
+            font-weight: bold;
+            color: var(--neon-purple);
+            margin-bottom: 5px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Loading */
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            border-width: 0.25em;
+            color: var(--neon-green) !important;
+            border-right-color: transparent !important;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-purple); 
+            border: 1px solid #000;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #fff; 
+        }
+    </style>
+</head>
+<body>
+
+<div class="container pb-5">
+    <div class="header">
+        <h1>MAO.EXE</h1>
+        <p class="lead">> 正在接入红色神经漫游网络...</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-8">
+            <div class="input-group mb-4 search-container">
+                <span class="input-group-text bg-black border-0 text-success fw-bold" style="font-family: 'Orbitron'; font-size: 1.5rem;">USER_INPUT:</span>
+                <input type="text" id="questionInput" class="form-control form-control-search" placeholder="输入指令 / 困惑..." aria-label="Search">
+                <button class="btn btn-search" type="button" id="submitBtn">EXECUTE</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loading">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3" style="color: var(--neon-green); text-shadow: 0 0 5px var(--neon-green);">> 正在解密历史数据流...</p>
+    </div>
+    
+    <!-- Debug/Status Area -->
+    <div id="statusArea" class="mt-3 small text-center" style="display:none; color: #555;"></div>
+
+    <div id="results" class="row mt-4">
+        <!-- Results will be injected here -->
+    </div>
+</div>
+
+<!-- Use local jQuery -->
+<script src="{{ url_for('static', filename='js/jquery.min.js') }}"></script>
+<script>
+    // Fallback check (though local file should always load unless missing)
+    if (typeof jQuery == 'undefined') {
+        document.getElementById('results').innerHTML = '<div class="alert alert-danger">无法加载 jQuery，请检查 static 目录文件。</div>';
+    }
+
+    $(document).ready(function() {
+        console.log("Page ready.");
+        
+        function logStatus(msg) {
+            console.log(msg);
+            $('#statusArea').show().text(msg);
+        }
+
+        $('#submitBtn').click(fetchQuotes);
+        $('#questionInput').keypress(function(e) {
+            if(e.which == 13) {
+                fetchQuotes();
+            }
+        });
+
+        function fetchQuotes() {
+            const question = $('#questionInput').val().trim();
+            if (!question) {
+                alert('请输入问题！');
+                return;
+            }
+
+            $('#results').empty();
+            $('#loading').show();
+            $('#submitBtn').prop('disabled', true);
+            logStatus("正在发送请求...");
+
+            $.ajax({
+                url: '/api/ask',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ question: question }),
+                timeout: 90000, // Increased to 90 seconds
+                success: function(response) {
+                    logStatus("请求成功，正在处理数据...");
+                    $('#loading').hide();
+                    $('#submitBtn').prop('disabled', false);
+
+                    if (response.error) {
+                        $('#results').html(`<div class="alert alert-danger w-100">${response.error}</div>`);
+                        logStatus("服务器返回错误。");
+                        return;
+                    }
+                    
+                    // Parse Response (Supports both old array format and new combined format)
+                    let quotes = [];
+                    let zhihuSummary = "";
+                    let zhihuItems = [];
+                    
+                    if (Array.isArray(response)) {
+                        quotes = response;
+                    } else if (response.mao_quotes) {
+                        quotes = response.mao_quotes;
+                        zhihuSummary = response.zhihu_summary || "";
+                        zhihuItems = response.zhihu_items || [];
+                    } else if (response.quotes) {
+                        quotes = response.quotes;
+                    }
+                    
+                    // 1. Display Zhihu Section (if available)
+                    if (zhihuSummary) {
+                         const zhihuCard = `
+                            <div class="col-12 mb-4">
+                                <div class="card bg-black border border-primary shadow-lg p-3" style="border-color: #007bff !important;">
+                                    <div class="card-body">
+                                        <h3 class="card-title text-primary" style="font-family: 'Orbitron'; letter-spacing: 1px;">
+                                            <span style="font-size: 1.5em;">🧠</span> ZHIHU_INSIGHTS
+                                        </h3>
+                                        <div class="card-text text-white" style="font-size: 1.1rem; line-height: 1.6; white-space: pre-wrap;">${zhihuSummary}</div>
+                                        
+                                        ${zhihuItems.length > 0 ? `
+                                            <div class="mt-3">
+                                                <small class="text-muted text-uppercase">Sources:</small>
+                                                <ul class="list-unstyled mt-2">
+                                                    ${zhihuItems.map(item => `
+                                                        <li class="mb-1">
+                                                            <a href="${item.url}" target="_blank" class="text-decoration-none" style="color: var(--neon-cyan);">
+                                                                > ${item.title}
+                                                            </a>
+                                                        </li>
+                                                    `).join('')}
+                                                </ul>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                         `;
+                         $('#results').append(zhihuCard);
+                    }
+
+                    // 2. Display Mao Quotes
+                    if (!Array.isArray(quotes) || quotes.length === 0) {
+                         if (!zhihuSummary) {
+                             $('#results').html(`<div class="alert alert-info w-100">未找到相关结果，请尝试其他问题。</div>`);
+                         }
+                         // If we have Zhihu summary but no quotes, that's fine, we just don't append quotes
+                    } else {
+                        // Section Header for Quotes
+                        $('#results').append(`
+                            <div class="col-12 mb-3">
+                                <h4 style="color: var(--neon-purple); font-family: 'Orbitron'; border-bottom: 1px solid var(--neon-purple); padding-bottom: 5px;">
+                                    > RED_MEMORY_ARCHIVE
+                                </h4>
+                            </div>
+                        `);
+
+                        quotes.forEach(item => {
+                            // Safe quote for data attribute
+                            const safeQuote = item.quote.replace(/"/g, '&quot;');
+                            
+                            const card = `
+                                <div class="col-md-4 d-flex align-items-stretch mb-4">
+                                    <div class="card quote-card shadow-sm w-100" data-quote="${safeQuote}">
+                                        <div class="card-body">
+                                            <div class="quote-text">${item.quote}</div>
+                                            <div class="source-tag"># ${item.source}</div>
+                                            <div class="quote-explanation">
+                                                <span class="explanation-label">💡 数据解析</span>
+                                                ${item.explanation}
+                                            </div>
+                                            
+                                            <!-- Image Generation Area -->
+                                            <div class="mt-3 pt-3 border-top" style="border-color: #333 !important;">
+                                                <div class="click-hint text-center small" style="color: var(--neon-cyan); letter-spacing: 2px;">
+                                                    [ CLICK TO VISUALIZE ]
+                                                </div>
+                                                
+                                                <div class="image-loading text-center" style="display:none;">
+                                                    <div class="spinner-border spinner-border-sm text-info" role="status"></div>
+                                                    <div class="mt-2 small text-info blink">GENERATING NEURAL ART...</div>
+                                                </div>
+                                                
+                                                <div class="generated-image-container text-center" style="display:none;">
+                                                    <img class="generated-image img-fluid" style="border: 2px solid var(--neon-cyan); box-shadow: 0 0 10px var(--neon-purple);" src="" alt="AI Art">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            $('#results').append(card);
+                        });
+                    }
+                    
+                    logStatus("显示结果完成。");
+                },
+                error: function(xhr, status, error) {
+                    $('#loading').hide();
+                    $('#submitBtn').prop('disabled', false);
+                    let msg = "请求失败，请稍后重试。";
+                    if(xhr.responseJSON && xhr.responseJSON.error) {
+                        msg = xhr.responseJSON.error;
+                    } else if (status === "timeout") {
+                        msg = "请求超时，请检查网络。";
+                    } else if (status === "error") {
+                        msg = "网络错误或服务器无响应。";
+                    }
+                    
+                    $('#results').html(`<div class="alert alert-danger w-100">${msg} (Status: ${status})</div>`);
+                    logStatus("请求出错: " + status + " - " + error);
+                }
+            });
+        }
+    });
+
+    // Image Generation Handler
+    $(document).on('click', '.quote-card', function() {
+        const card = $(this);
+        const quote = card.data('quote');
+        const container = card.find('.generated-image-container');
+        const img = card.find('.generated-image');
+        const loader = card.find('.image-loading');
+        const hint = card.find('.click-hint');
+        
+        // If already loaded or loading, do nothing
+        if (container.data('loaded') || container.data('loading')) return;
+        
+        container.show();
+        container.data('loading', true);
+        loader.show();
+        hint.hide(); // Hide hint
+        
+        $.ajax({
+            url: '/api/generate_image',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ quote: quote }),
+            success: function(res) {
+                    img.attr('src', res.image_url);
+                    // Wait for image to load before showing
+                    img.on('load', function() {
+                        loader.hide();
+                        img.show();
+                        container.data('loading', false);
+                        container.data('loaded', true);
+                        
+                        // Show notice if exists
+                        if (res.notice) {
+                            let noticeEl = container.find('.api-notice');
+                            if (noticeEl.length === 0) {
+                                noticeEl = $('<div class="api-notice text-warning small mt-2" style="font-family: monospace;"></div>');
+                                container.append(noticeEl);
+                            }
+                            noticeEl.text(res.notice);
+                        }
+
+                        // Add Download Button
+                        let downloadBtn = container.find('.download-btn');
+                        if (downloadBtn.length === 0) {
+                            downloadBtn = $(`
+                                <a href="${res.image_url}" download="cyberpunk-tarot.jpg" target="_blank" class="download-btn btn btn-sm btn-outline-success mt-2 w-100" style="font-family: 'Orbitron'; letter-spacing: 1px; text-transform: uppercase;">
+                                    <i class="bi bi-download"></i> DOWNLOAD IMAGE
+                                </a>
+                            `);
+                            // If it's a data URI, download works natively.
+                            // If it's an external URL, we might need 'target="_blank"' or fetch blob.
+                            // For now, target="_blank" is a safe fallback for cross-origin images.
+                            
+                            container.append(downloadBtn);
+                            
+                            // Prevent card click event from triggering when clicking download
+                            downloadBtn.on('click', function(e) {
+                                e.stopPropagation();
+                            });
+                        }
+                    });
+                    
+                    // Handle image load error
+                    img.on('error', function() {
+                        loader.html('<div class="text-danger">IMAGE LOAD FAILED</div>');
+                        container.data('loading', false);
+                    });
+                },
+                error: function(xhr, status, err) {
+                    console.error("Generate Image Error:", err);
+                    loader.html('<div class="text-danger">API ERROR: ' + status + '</div>');
+                    container.data('loading', false);
+                    // Allow retry
+                    container.data('loaded', false); 
+                }
+        });
+    });
+</script>
+</body>
+</html>
